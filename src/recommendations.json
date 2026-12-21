@@ -1,0 +1,55 @@
+{
+  "Melanoma": {
+    "urgency": 3,
+    "about": "A cancer of the pigment-producing cells. It can spread quickly, but is highly treatable when found early.",
+    "guidance": ["See a dermatologist urgently, ideally within two weeks.",
+                 "Do not try to remove, burn or treat the lesion yourself.",
+                 "Diagnosis is confirmed by dermoscopy and removal of the lesion for biopsy.",
+                 "Take a dated photo with a ruler next to the lesion and bring it to the visit."],
+    "watch_for": ["Asymmetry, uneven border, several colours, diameter over 6 mm, or any change", "Bleeding or ulceration", "Swollen lymph nodes"]
+  },
+  "Squamous Cell Carcinoma": {
+    "urgency": 3,
+    "about": "A cancer of the outer skin layer, usually on sun-exposed skin. It can grow and occasionally spread.",
+    "guidance": ["See a dermatologist urgently, ideally within two weeks.",
+                 "Diagnosis is confirmed by biopsy; surgical removal is the usual treatment.",
+                 "Keep the area clean and covered if it is open or bleeding.",
+                 "Protect the skin from the sun with clothing, a hat and SPF 30+ sunscreen."],
+    "watch_for": ["Fast growth, pain or numbness", "A sore that does not heal", "Lesions on the lip or ear"]
+  },
+  "Basal Cell Carcinoma": {
+    "urgency": 2,
+    "about": "The most common skin cancer. It grows slowly and rarely spreads, but damages nearby tissue if left alone.",
+    "guidance": ["Book a dermatologist appointment within the next few weeks.",
+                 "Diagnosis is confirmed by biopsy; most cases are cured by removal.",
+                 "Mention it sooner if it is close to the eye, nose, lip or ear.",
+                 "Have the rest of the skin checked, since new lesions are common."],
+    "watch_for": ["A pearly bump or a sore that bleeds, crusts and returns", "Growth near the eyes, nose or ears"]
+  },
+  "Actinic Keratosis": {
+    "urgency": 1,
+    "about": "A rough, scaly patch caused by long-term sun exposure. It is pre-cancerous: a small share become squamous cell carcinoma.",
+    "guidance": ["Book a routine appointment to confirm it and discuss treatment.",
+                 "A doctor may use freezing or a prescription cream.",
+                 "Use SPF 30+ sunscreen daily, wear a hat, and avoid midday sun and tanning beds.",
+                 "Have the skin checked regularly, because new patches are likely."],
+    "watch_for": ["Thickening, tenderness or a raised base", "Bleeding or ulceration"]
+  },
+  "Nevus": {
+    "urgency": 0,
+    "about": "A common mole. Almost all are harmless.",
+    "guidance": ["No treatment is usually needed.",
+                 "Check the mole once a month and compare it with a dated photo.",
+                 "Protect the skin from the sun.",
+                 "Mention it at your next check-up, or sooner if it changes."],
+    "watch_for": ["Asymmetry, uneven border, several colours, diameter over 6 mm, or any change", "A mole that looks different from all the others"]
+  },
+  "Seborrheic Keratosis": {
+    "urgency": 0,
+    "about": "A harmless, waxy or wart-like growth that becomes common with age. It is not contagious or cancerous.",
+    "guidance": ["No treatment is needed unless it itches, catches on clothing or bothers you.",
+                 "Do not scratch or cut it off.",
+                 "Have it checked once by a doctor, because dark ones can look like melanoma."],
+    "watch_for": ["Fast growth or a sudden colour change", "Bleeding without injury", "Many new growths appearing at once"]
+  }
+}

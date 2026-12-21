@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# Patient data and anything derived per patient stays off GitHub
+data/*
+!data/README.md
+outputs/*
+!outputs/metrics.json
+
+.claude/

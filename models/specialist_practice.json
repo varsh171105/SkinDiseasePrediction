@@ -1,0 +1,82 @@
+{
+ "Actinic Keratosis": [
+  {
+   "action": "referred for in-person care",
+   "share": 0.749
+  },
+  {
+   "action": "prescribed a topical treatment",
+   "share": 0.696
+  },
+  {
+   "action": "advised sun protection",
+   "share": 0.675
+  }
+ ],
+ "Basal Cell Carcinoma": [
+  {
+   "action": "referred for in-person care",
+   "share": 0.997
+  },
+  {
+   "action": "asked for dermoscopy",
+   "share": 0.209
+  },
+  {
+   "action": "advised a biopsy or removal",
+   "share": 0.121
+  }
+ ],
+ "Melanoma": [
+  {
+   "action": "referred for in-person care",
+   "share": 1.0
+  },
+  {
+   "action": "asked for dermoscopy",
+   "share": 0.312
+  }
+ ],
+ "Nevus": [
+  {
+   "action": "referred for in-person care",
+   "share": 0.735
+  },
+  {
+   "action": "advised a biopsy or removal",
+   "share": 0.223
+  },
+  {
+   "action": "asked for dermoscopy",
+   "share": 0.213
+  }
+ ],
+ "Seborrheic Keratosis": [
+  {
+   "action": "referred for in-person care",
+   "share": 0.615
+  },
+  {
+   "action": "advised a biopsy or removal",
+   "share": 0.257
+  },
+  {
+   "action": "asked for dermoscopy",
+   "share": 0.11
+  }
+ ],
+ "Squamous Cell Carcinoma": [
+  {
+   "action": "referred for in-person care",
+   "share": 1.0
+  },
+  {
+   "action": "asked for dermoscopy",
+   "share": 0.189
+  },
+  {
+   "action": "advised a biopsy or removal",
+   "share": 0.126
+  }
+ ]
+}
