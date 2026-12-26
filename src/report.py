@@ -81,8 +81,34 @@ def leakage_chart(profiles):
     _save(fig, "leakage.png")
 
 
+def more_data_chart(ext):
+    a, b = ext["dermatonet_only"], ext["combined"]
+    rows = [("DermatoNet test\nall inputs", *[e["dermatonet_test"]["all_inputs"]["accuracy"] for e in (a, b)]),
+            ("DermatoNet test\nphoto only", *[e["dermatonet_test"]["image"]["accuracy"] for e in (a, b)]),
+            ("PAD-UFES-20 held-out\nphoto only", *[e["pad_held_out"]["image"]["accuracy"] for e in (a, b)])]
+    fig, ax = plt.subplots(figsize=(7, 3.4))
+    x = np.arange(len(rows))
+    for off, k, color, label in [(-0.2, 1, "#b9d5f5", "Trained on DermatoNet only"),
+                                 (0.2, 2, BLUE, "Trained on both datasets")]:
+        v = [r[k] for r in rows]
+        ax.bar(x + off, v, 0.37, color=color, label=label)
+        for i, t in zip(x + off, v):
+            ax.text(i, t + 0.015, f"{t:.0%}", ha="center")
+    ax.set_xticks(x, [r[0] for r in rows])
+    ax.yaxis.set_major_formatter(lambda t, _: f"{t:.0%}")
+    ax.set(ylim=(0, 1), ylabel="Accuracy")
+    ax.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2)
+    ax.set_title("Effect of adding the second dataset", loc="left", fontweight="bold", pad=12)
+    ax.tick_params(length=0)
+    _save(fig, "more_data.png")
+
+
 def run():
     r = json.loads((C.OUTPUTS / "metrics.json").read_text())["profiles"]
     modality_chart(r["leak_free"])
     confusion_chart(r["leak_free"])
     leakage_chart(r)
+    path = C.OUTPUTS / "external_test.json"
+    ext = json.loads(path.read_text()) if path.exists() else {}
+    if {"dermatonet_only", "combined"} <= set(ext):
+        more_data_chart(ext)

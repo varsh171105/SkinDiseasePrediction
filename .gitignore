@@ -8,5 +8,6 @@ data/*
 !data/README.md
 outputs/*
 !outputs/metrics.json
+!outputs/external_test.json
 
 .claude/

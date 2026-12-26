@@ -85,8 +85,9 @@ def show(result):
 
 
 st.title("Skin disease detection")
-st.write("Add a close-up photo of one skin lesion. Clinical details and notes are optional, "
-         "but the prediction is more accurate with them.")
+st.write("Add a close-up photo of one skin lesion. It is most accurate with a photo, full clinical details "
+         "and notes together. If you know only a few of the details, use the photo alone: a mostly empty "
+         "form makes the prediction worse.")
 st.caption("Student research project. It covers six conditions only and is not a diagnosis. "
            "Any lesion that worries you should be seen by a doctor.")
 
@@ -141,4 +142,9 @@ if metrics_file.exists():
         st.write(f"On {r['n_test']} test cases the model never saw, using all three inputs: "
                  f"{t['accuracy']:.0%} accuracy and {t['macro_f1']:.2f} macro F1 across six categories. "
                  f"The skin cancer alert caught {alert['cancers'] - alert['missed']} of {alert['cancers']} cancers.")
+        external = C.OUTPUTS / "external_test.json"
+        if external.exists():
+            pad = json.loads(external.read_text())["combined"]["pad_held_out"]
+            st.write(f"On {pad['photos']} photos of {pad['patients']} other patients from a second dataset "
+                     f"(PAD-UFES-20), the photo alone was right {pad['image']['accuracy']:.0%} of the time.")
         st.image(str(C.ROOT / "docs" / "figures" / "confusion_matrix.png"), width=520)

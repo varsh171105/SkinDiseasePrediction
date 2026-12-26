@@ -132,3 +132,29 @@ def test_bad_images_are_refused(pipe, tmp_path):
         pipe.predict(bad)
     with pytest.raises(InvalidInput):
         pipe.predict(Image.new("RGB", (300, 300)))
+
+
+def test_stacked_cache_reads_the_right_photo():
+    from src.image_model import Stacked
+    a, b = np.random.rand(5, 3, 2), np.random.rand(4, 3, 2)
+    joined, stacked = np.concatenate([a, b]), Stacked(a, b)
+    assert stacked.shape == joined.shape
+    assert all((stacked[i, v] == joined[i, v]).all() for i in range(9) for v in range(3))
+
+
+def test_pad_answers_fit_the_app_form():
+    from src import pad_ufes
+    row = {"age": 61, "gender": "FEMALE", "itch": "True", "hurt": "UNK", "bleed": "False",
+           "grew": "False", "changed": "True"}
+    form = clinical_row(pad_ufes.clinical_form(row)).iloc[0]
+    assert (form["gender"], form["itch"], form["pain"], form["bleeding"], form["worsening"],
+            form["elderly_patient"]) == ("FEMININO", 1, 0, 0, 1, 1)
+    assert "gender" not in pad_ufes.clinical_form({**row, "gender": float("nan")})
+
+
+@pytest.mark.skipif(not (C.PAD_DIR / "metadata.csv").exists(), reason="PAD-UFES-20 not present")
+def test_pad_patients_are_never_in_both_training_and_test():
+    from src import pad_ufes
+    df = pad_ufes.load()
+    assert not set(df.loc[df["test"], "patient_id"]) & set(df.loc[~df["test"], "patient_id"])
+    assert df["label"].notna().all() and df.loc[df["test"], "label"].nunique() == 6

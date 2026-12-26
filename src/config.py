@@ -7,6 +7,7 @@ DATA = Path(os.environ.get("DERMATONET_DATA", ROOT / "data"))
 IMAGE_DIR = DATA / "images"                      # images/<ICD folder>/<img_id>
 METADATA_CSV = DATA / "metadata.csv"
 ENGLISH_TEXT_CSV = DATA / "clinical_text_english.csv"
+PAD_DIR = DATA / "pad_ufes"                      # second dataset, see src/pad_ufes.py
 MODELS = ROOT / "models"
 OUTPUTS = ROOT / "outputs"
 CACHE = OUTPUTS / "cache"

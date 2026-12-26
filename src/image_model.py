@@ -85,10 +85,24 @@ def augmenter():
     ])
 
 
-def cache_stem(images):
+class Stacked:
+    """Several cached datasets behind one row index, without copying them into memory."""
+
+    def __init__(self, *parts):
+        self.parts = parts
+        self.starts = np.cumsum([0] + [len(p) for p in parts])
+        self.shape = (int(self.starts[-1]), *parts[0].shape[1:])
+
+    def __getitem__(self, key):
+        i, view = key
+        k = int(np.searchsorted(self.starts, i, side="right")) - 1
+        return self.parts[k][i - self.starts[k], view]
+
+
+def cache_stem(images, name="dermatonet"):
     """Stem output for view 0 (clean), view 1 (mirrored) and N_AUG random views."""
     C.CACHE.mkdir(parents=True, exist_ok=True)
-    path = C.CACHE / f"stem_{CUT}_{len(images)}x{N_AUG + 2}.npy"
+    path = C.CACHE / f"stem_{CUT}_{name}_{len(images)}x{N_AUG + 2}.npy"
     if path.exists():
         return np.load(path, mmap_mode="r")
     keras.utils.set_random_seed(C.SEED)
@@ -133,10 +147,10 @@ class Views(keras.utils.PyDataset):
         return x, np.eye(len(C.CLASS_NAMES), dtype=np.float32)[y], self.weight[y].astype(np.float32)
 
 
-def save(full):
+def save(full, tag=""):
     """Save the architecture too. Keras adds an extra input-scaling layer when EfficientNet is
     built with ImageNet weights, so weights loaded into a plain rebuild see wrongly scaled photos."""
-    full.save(MODEL_FILE)
+    full.save(MODEL_FILE.with_stem(MODEL_FILE.stem + tag))
 
 
 def load():
