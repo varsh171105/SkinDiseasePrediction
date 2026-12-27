@@ -68,7 +68,10 @@ def test_rules_never_lower_urgency():
 
 def test_clinical_form_derives_features_and_rejects_bad_input():
     row = clinical_row({"age": 70, "worsening": 1, "pigmentation": 1}).iloc[0]
-    assert (row.elderly_patient, row.lesion_change, row.pigmented_no_keratosis) == (1, 1, 1)
+    assert (row.elderly_patient, row.lesion_change) == (1, 1)
+    assert np.isnan(row.itch) and np.isnan(row.pigmented_no_keratosis)      # not known is not "no"
+    assert clinical_row({"pigmentation": 1, "keratosis": 0}).iloc[0].pigmented_no_keratosis == 1
+    assert clinical_row({"pigmentation": 0}).iloc[0].pigmented_no_keratosis == 0
     with pytest.raises(InvalidInput):
         clinical_row({"age": 300})
     with pytest.raises(InvalidInput):
@@ -82,6 +85,24 @@ def test_fusion_returns_probabilities(method):
     v = [rng.dirichlet(np.ones(6), 120) * 0.3 + np.eye(6)[y] * 0.7 for _ in range(3)]
     p = fusion.METHODS[method]().fit(v, y).predict_proba(v)
     assert np.allclose(p.sum(1), 1) and (p.argmax(1) == y).mean() > 0.95
+
+
+@pytest.mark.parametrize("method", fusion.METHODS)
+def test_a_branch_without_trust_changes_nothing(method):
+    rng = np.random.default_rng(0)
+    y = np.repeat(np.arange(6), 20)
+    a, b = [rng.dirichlet(np.ones(6), 120) * 0.5 + np.eye(6)[y] * 0.5 for _ in range(2)]
+    model = fusion.METHODS[method]().fit([a, b], y)
+    no_trust = np.tile([1.0, 0.0], (120, 1))
+    p, q = (model.predict_proba([a, other], no_trust) for other in (b, b[::-1]))
+    assert np.allclose(p, q) and np.allclose(p.sum(1), 1)
+    assert np.allclose(model.predict_proba([a, b]), model.predict_proba([a, b], np.ones((120, 2))))
+
+
+def test_trust_follows_how_much_of_the_form_is_filled_in():
+    shares = [fusion.trust(("image", "clinical"), clinical_row(f))[0] for f in (
+        {}, {"age": 50}, {"age": 50, "itch": 0, "pain": 1})]
+    assert [s[0] for s in shares] == [1, 1, 1] and shares[0][1] == 0 < shares[1][1] < shares[2][1] < 1
 
 
 # --- need the trained models -----------------------------------------------------------
@@ -125,6 +146,21 @@ def test_app_reproduces_the_evaluated_image_vectors(pipe):
 
 
 @needs_models
+@pytest.mark.parametrize("empty", [None, {}, {"age": None, "gender": None}])
+def test_an_empty_form_is_the_same_as_no_form(pipe, lesion, empty):
+    r = pipe.predict(lesion, empty)
+    assert list(r["branches"]) == ["image"]
+
+
+@pytest.mark.skipif(not (C.OUTPUTS / "metrics.json").exists(), reason="no results")
+def test_a_short_form_does_not_make_the_result_worse():
+    import json
+    res = json.loads((C.OUTPUTS / "metrics.json").read_text())["profiles"]["leak_free"]
+    photo = res["fusion"]["image"][res["fusion"]["image"]["chosen"]]["test"]
+    assert res["short_form"]["image+clinical"]["accuracy"] >= photo["accuracy"]
+
+
+@needs_models
 def test_bad_images_are_refused(pipe, tmp_path):
     bad = tmp_path / "x.jpg"
     bad.write_text("not an image")
@@ -147,8 +183,9 @@ def test_pad_answers_fit_the_app_form():
     row = {"age": 61, "gender": "FEMALE", "itch": "True", "hurt": "UNK", "bleed": "False",
            "grew": "False", "changed": "True"}
     form = clinical_row(pad_ufes.clinical_form(row)).iloc[0]
-    assert (form["gender"], form["itch"], form["pain"], form["bleeding"], form["worsening"],
-            form["elderly_patient"]) == ("FEMININO", 1, 0, 0, 1, 1)
+    assert (form["gender"], form["itch"], form["bleeding"], form["worsening"],
+            form["elderly_patient"]) == ("FEMININO", 1, 0, 1, 1)
+    assert np.isnan(form["pain"])
     assert "gender" not in pad_ufes.clinical_form({**row, "gender": float("nan")})
 
 

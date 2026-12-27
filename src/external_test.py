@@ -11,7 +11,7 @@ import joblib
 import numpy as np
 import pandas as pd
 
-from . import clinical_model, config as C, fusion as F, image_model, pad_ufes
+from . import config as C, fusion as F, image_model, pad_ufes
 
 
 def image_vectors(model, photos):
@@ -24,16 +24,15 @@ def evaluate(df, vectors, models):
     from .predict import clinical_row
     y = df["label"].to_numpy()
     rows = pd.concat([clinical_row(pad_ufes.clinical_form(r)) for _, r in df.iterrows()])
-    clinical = models["clinical"].predict_proba(rows[clinical_model.columns("leak_free")])
+    clinical = models["clinical"].predict_proba(rows)
     out = {"photos": len(df), "patients": int(df["patient_id"].nunique())}
     for key, inputs in [("image", [vectors]), ("image+clinical", [vectors, clinical])]:
-        part = models["fusion"][tuple(key.split("+"))]
-        p = part["model"].predict_proba(inputs)
-        cancer = np.isin(y, F.MALIGNANT_IDX)
-        flagged = p[:, F.MALIGNANT_IDX].sum(1) >= part["threshold"]
+        subset = tuple(key.split("+"))
+        part = models["fusion"][subset]
+        p = part["model"].predict_proba(inputs, F.trust(subset, rows))
+        alert = F.cancer_alert(y, p, part["threshold"])
         out[key] = {**F.scores(y, p), "ci95": patient_bootstrap(df, y, p),
-                    "cancer_sensitivity": float(flagged[cancer].mean()),
-                    "cancer_specificity": float((~flagged[~cancer]).mean()),
+                    "cancer_sensitivity": alert["sensitivity"], "cancer_specificity": alert["specificity"],
                     "recall": {n: float((p.argmax(1)[y == i] == i).mean()) for i, n in enumerate(C.CLASS_NAMES)}}
     return out
 
@@ -55,10 +54,8 @@ def run(combined=True):
     models = {"clinical": joblib.load(C.MODELS / "clinical_random_forest.joblib"),
               "fusion": joblib.load(C.MODELS / "fusion.joblib")}
     own = json.loads((C.OUTPUTS / "metrics.json").read_text())["profiles"]["leak_free"]
-    fused = own["fusion"]["+".join(C.MODALITIES)]
     entry = {"pad_held_out": evaluate(df[held_out], vectors[held_out], models),
-             "dermatonet_test": {"image": own["single"]["image"]["test"],
-                                 "all_inputs": fused[fused["chosen"]]["test"]}}
+             "dermatonet_test": {"image": own["single"]["image"]["test"]}}
     if not combined:                # only fair to use every patient if none was trained on
         entry["pad_all"] = evaluate(df, vectors, models)
     path = C.OUTPUTS / "external_test.json"

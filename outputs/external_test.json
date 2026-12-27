@@ -22,26 +22,6 @@
      "Actinic Keratosis": 0.4931506849315068,
      "Seborrheic Keratosis": 0.6170212765957447
     }
-   },
-   "image+clinical": {
-    "accuracy": 0.420479302832244,
-    "balanced_accuracy": 0.4418635191700037,
-    "macro_f1": 0.36321662966523277,
-    "macro_auroc": 0.8477256842002293,
-    "ci95": [
-     0.3733447284482142,
-     0.473590852960126
-    ],
-    "cancer_sensitivity": 0.9953917050691244,
-    "cancer_specificity": 0.16115702479338842,
-    "recall": {
-     "Melanoma": 0.2,
-     "Basal Cell Carcinoma": 0.5325443786982249,
-     "Squamous Cell Carcinoma": 0.18421052631578946,
-     "Nevus": 0.8163265306122449,
-     "Actinic Keratosis": 0.1095890410958904,
-     "Seborrheic Keratosis": 0.8085106382978723
-    }
    }
   },
   "dermatonet_test": {
@@ -50,12 +30,6 @@
     "balanced_accuracy": 0.4299527693217875,
     "macro_f1": 0.42941764619883965,
     "macro_auroc": 0.7904716395216561
-   },
-   "all_inputs": {
-    "accuracy": 0.6519174041297935,
-    "balanced_accuracy": 0.622702049839066,
-    "macro_f1": 0.6227475210722372,
-    "macro_auroc": 0.900869075855692
    }
   },
   "pad_all": {
@@ -79,26 +53,6 @@
      "Nevus": 0.6311475409836066,
      "Actinic Keratosis": 0.5123287671232877,
      "Seborrheic Keratosis": 0.5787234042553191
-    }
-   },
-   "image+clinical": {
-    "accuracy": 0.43646649260226283,
-    "balanced_accuracy": 0.46489624776358607,
-    "macro_f1": 0.37381631062414195,
-    "macro_auroc": 0.8477342945648009,
-    "ci95": [
-     0.4157900058676134,
-     0.4582706534639483
-    ],
-    "cancer_sensitivity": 0.9917355371900827,
-    "cancer_specificity": 0.16046319272125723,
-    "recall": {
-     "Melanoma": 0.3076923076923077,
-     "Basal Cell Carcinoma": 0.5420118343195266,
-     "Squamous Cell Carcinoma": 0.08854166666666667,
-     "Nevus": 0.8688524590163934,
-     "Actinic Keratosis": 0.13972602739726028,
-     "Seborrheic Keratosis": 0.8425531914893617
     }
    }
   }
@@ -128,23 +82,23 @@
     }
    },
    "image+clinical": {
-    "accuracy": 0.3769063180827887,
-    "balanced_accuracy": 0.39268508360161386,
-    "macro_f1": 0.2625832500832501,
-    "macro_auroc": 0.8881254706302212,
+    "accuracy": 0.7363834422657952,
+    "balanced_accuracy": 0.6819962609755063,
+    "macro_f1": 0.6806410773195094,
+    "macro_auroc": 0.9120576874759646,
     "ci95": [
-     0.3254040363901563,
-     0.434257697947214
+     0.6895334706921201,
+     0.7878818072799098
     ],
     "cancer_sensitivity": 1.0,
-    "cancer_specificity": 0.21074380165289255,
+    "cancer_specificity": 0.3512396694214876,
     "recall": {
-     "Melanoma": 0.1,
-     "Basal Cell Carcinoma": 0.5266272189349113,
-     "Squamous Cell Carcinoma": 0.0,
-     "Nevus": 0.8571428571428571,
-     "Actinic Keratosis": 0.0,
-     "Seborrheic Keratosis": 0.8723404255319149
+     "Melanoma": 0.6,
+     "Basal Cell Carcinoma": 0.7810650887573964,
+     "Squamous Cell Carcinoma": 0.34210526315789475,
+     "Nevus": 0.8775510204081632,
+     "Actinic Keratosis": 0.7465753424657534,
+     "Seborrheic Keratosis": 0.7446808510638298
     }
    }
   },
@@ -154,12 +108,6 @@
     "balanced_accuracy": 0.4929117020147264,
     "macro_f1": 0.4962496319097795,
     "macro_auroc": 0.8015643250895974
-   },
-   "all_inputs": {
-    "accuracy": 0.6755162241887905,
-    "balanced_accuracy": 0.656903332413741,
-    "macro_f1": 0.6484273530339699,
-    "macro_auroc": 0.9060928579147504
    }
   }
  }

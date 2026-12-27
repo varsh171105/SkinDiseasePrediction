@@ -55,10 +55,11 @@ def images(df):
 
 def clinical_form(row):
     """The answers this dataset shares with the app's form."""
-    def yes(*cols):
-        return int(any(str(row[c]) == "True" for c in cols))
-    form = {"age": float(row["age"]), "itch": yes("itch"), "pain": yes("hurt"),
-            "bleeding": yes("bleed"), "worsening": yes("grew", "changed")}
+    def answer(*cols):
+        given = {str(row[c]) for c in cols}
+        return 1 if "True" in given else 0 if given == {"False"} else None      # None: not known
+    form = {"age": float(row["age"]), "itch": answer("itch"), "pain": answer("hurt"),
+            "bleeding": answer("bleed"), "worsening": answer("grew", "changed")}
     if isinstance(row["gender"], str):
         form["gender"] = {"FEMALE": "FEMININO", "MALE": "MASCULINO"}[row["gender"]]
     return form

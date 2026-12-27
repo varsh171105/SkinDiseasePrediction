@@ -85,9 +85,8 @@ def show(result):
 
 
 st.title("Skin disease detection")
-st.write("Add a close-up photo of one skin lesion. It is most accurate with a photo, full clinical details "
-         "and notes together. If you know only a few of the details, use the photo alone: a mostly empty "
-         "form makes the prediction worse.")
+st.write("Add a close-up photo of one skin lesion. Clinical details and notes are optional, and the more you "
+         "add, the more accurate it is. Leave out anything you do not know.")
 st.caption("Student research project. It covers six conditions only and is not a diagnosis. "
            "Any lesion that worries you should be seen by a doctor.")
 
@@ -106,18 +105,19 @@ with form_col:
     age = a.number_input("Age", 1, 120, value=None, placeholder="Not given")
     gender = b.selectbox("Gender", GENDER)
     duration = c.selectbox("Present for", DURATION)
-    chosen = []
+    findings = {}
     for group, options in FINDINGS.items():
-        chosen += st.pills(group, list(options), selection_mode="multi", format_func=options.get,
-                           wrap=True) or []
+        chosen = st.pills(group, list(options), selection_mode="multi", format_func=options.get,
+                          wrap=True) or []
+        if st.checkbox("I checked all of these. The ones not selected are a definite no.", key=f"all_{group}"):
+            findings.update(dict.fromkeys(options, 0))
+        findings.update(dict.fromkeys(chosen, 1))
     text = st.text_area("Clinical history and description of the lesion, in English", height=90,
                         placeholder="e.g. dark lesion on back growing for 6 months, irregular border, no bleeding")
 
 if st.button("Analyse", type="primary", disabled=photo is None):
-    clinical = None
-    if chosen or age or GENDER[gender] or DURATION[duration]:
-        clinical = {"age": age, "gender": GENDER[gender], "lesion_evolution": DURATION[duration],
-                    **{k: 1 for k in chosen}}
+    # Findings that are neither selected nor ruled out are left out, which means "not known".
+    clinical = {"age": age, "gender": GENDER[gender], "lesion_evolution": DURATION[duration], **findings}
     model = pipeline()
     from src.predict import InvalidInput
     try:

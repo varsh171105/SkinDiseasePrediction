@@ -5,6 +5,7 @@ import pandas as pd
 from PIL import Image, UnidentifiedImageError
 
 from . import clinical_model, config as C, gradcam, image_model, text_model
+from .fusion import trust
 from .recommendation import recommend
 
 
@@ -13,9 +14,12 @@ class InvalidInput(ValueError):
 
 
 def clinical_row(form):
-    """Turn form answers into the columns the Random Forest was trained on."""
-    row = {c: 0 for c in C.PROFILES["leak_free"]["binary"]}
-    row.update({"age": np.nan, "gender": np.nan, "lesion_evolution": np.nan})
+    """Turn form answers into the columns the Random Forest was trained on.
+
+    1 is yes and 0 is no. An answer that is left out is "not known", which is not the same as no.
+    """
+    columns = clinical_model.columns("leak_free")
+    row = {c: np.nan for c in columns}
     unknown = set(form) - set(row)
     if unknown:
         raise InvalidInput(f"Unknown clinical fields: {sorted(unknown)}")
@@ -23,10 +27,8 @@ def clinical_row(form):
     age = row["age"]
     if not pd.isna(age) and not 0 < age <= 120:
         raise InvalidInput("Age must be between 1 and 120.")
-    row["elderly_patient"] = int(not pd.isna(age) and age >= 60)
-    row["lesion_change"] = int(bool(row["new_lesion"] or row["worsening"]))
-    row["pigmented_no_keratosis"] = int(bool(row["pigmentation"] and not row["keratosis"]))
-    return pd.DataFrame([row]).astype({"gender": object, "lesion_evolution": object})
+    return clinical_model.derive(pd.DataFrame([row], columns=columns).astype(
+        {c: object if c in C.CATEGORICAL else float for c in columns}))
 
 
 class SkinDiseasePipeline:
@@ -47,16 +49,16 @@ class SkinDiseasePipeline:
             raise InvalidInput("The image is blank. Take the photo again.")
 
         vectors = {"image": image_model.predict_images(self.image_model, photo[None])}
-        if clinical:
-            row = clinical_row(clinical)
-            vectors["clinical"] = self.clinical.predict_proba(
-                row[clinical_model.columns("leak_free")])
+        row = clinical_row(clinical or {})
+        if clinical_model.known_share(row)[0] > 0:
+            vectors["clinical"] = self.clinical.predict_proba(row)
         cleaned = text_model.clean(text) if text else ""
         if cleaned:
             vectors["text"] = self.text.predict_proba([cleaned])
 
-        fusion = self.fusion[tuple(m for m in C.MODALITIES if m in vectors)]
-        p = fusion["model"].predict_proba(list(vectors.values()))[0]
+        subset = tuple(m for m in C.MODALITIES if m in vectors)
+        fusion = self.fusion[subset]
+        p = fusion["model"].predict_proba(list(vectors.values()), trust(subset, row))[0]
         top = int(p.argmax())
         cam = gradcam.heatmap(self.cam_model, self.image_model.get_layer("image_probs"), photo, top)
         probabilities = dict(zip(C.CLASS_NAMES, map(float, p)))

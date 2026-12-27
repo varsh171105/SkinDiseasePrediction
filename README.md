@@ -15,18 +15,18 @@ Held-out DermatoNet test set: 339 cases that were not used for training or for c
 | Input | Accuracy | Macro F1 | Macro AUROC |
 |---|---|---|---|
 | Image (EfficientNet-B0) | 53.7% | 0.50 | 0.80 |
-| Clinical data (Random Forest) | 53.7% | 0.50 | 0.83 |
+| Clinical data (Random Forest) | 53.1% | 0.49 | 0.83 |
 | Clinical text (TF-IDF + logistic regression) | 61.4% | 0.60 | 0.89 |
-| **All three, fused** | **67.6%** | **0.65** | **0.91** |
+| **All three, fused** | **67.0%** | **0.65** | **0.91** |
 
-95% confidence interval for the full system: accuracy 63% to 73%, macro F1 0.59 to 0.71.
+95% confidence interval for the full system: accuracy 62% to 72%, macro F1 0.58 to 0.70.
 
 ![Performance by input](docs/figures/modalities.png)
 ![Confusion matrix](docs/figures/confusion_matrix.png)
 
 **Cancer alert.** The app also adds up the probabilities of the three cancers. The cut-off was set on
-development data to catch 95% of cancers. On the test set it caught 128 of 136
-(sensitivity 94%) with specificity 57%, so more than 4 in 10 harmless lesions are also flagged.
+development data to catch 95% of cancers. On the test set it caught 127 of 136
+(sensitivity 93%) with specificity 59%, so about 4 in 10 harmless lesions are also flagged.
 
 ### Second dataset: PAD-UFES-20
 
@@ -46,13 +46,29 @@ It was used twice.
 ![Effect of adding the second dataset](docs/figures/more_data.png)
 
 - The gain on PAD-UFES-20 is clear (95% interval +15 to +25 points). On the DermatoNet test the full system went from 65.2%
-  to 67.6%, which is within the margin of error for 339 cases (95% interval -1 to +6 points).
-- **A mostly empty clinical form hurts.** PAD-UFES-20 records only six of the clinical answers the model expects, and every
-  unanswered finding is read as "absent". Adding those six lowered accuracy on held-out patients from 73% to 38%. The same
-  happens on the DermatoNet test: 54% with the photo alone, 61% with the full form, 38% with only those six answers. The app
-  therefore advises using the photo alone when few details are known.
+  to 67.6%, which is within the margin of error for 339 cases (95% interval -1 to +6 points). That was measured before the
+  change for partly filled forms described below; the full system now scores 67.0%.
 - Only the photos were used for training. PAD-UFES-20 has no clinical notes, and its missing answers follow the diagnosis,
   so a clinical model would learn from what was not recorded.
+
+### Partly filled clinical forms
+
+Testing on PAD-UFES-20 exposed a fault: every unanswered question was read as "no", so giving a few details made the
+result much worse than giving none. It was fixed in three ways, all chosen on development data.
+
+- An unanswered question is now "not known", which is different from "no". In the app, a box under each group rules out
+  the findings that are not selected.
+- The Random Forest is also trained on copies of each record with a random share of the answers hidden.
+- In the weighted average, the clinical weight is multiplied by the square root of the share of the form that is filled in.
+
+| Accuracy with six answers (age, gender, itch, pain, bleeding, growth) | Photo only | Photo + 6 answers, before | Photo + 6 answers, now |
+|---|---|---|---|
+| DermatoNet test | 53.7% | 38.1% | **55.2%** |
+| PAD-UFES-20, held-out patients | 73.0% | 37.7% | **73.6%** |
+
+![Accuracy by how much of the form is filled in](docs/figures/short_form.png)
+
+A short form no longer hurts, but it adds little. The clear gain comes from a full form or from clinical notes.
 
 ## How each workflow step is implemented
 
@@ -60,9 +76,9 @@ It was used twice.
 |---|---|
 | Load dataset, validation and cleaning, handle error | `src/data_validation.py`. Checks files, labels and duplicates; every removal is logged in `outputs/validation_log.csv` |
 | Image preprocessing, feature extraction | `src/image_model.py`. Resize to 224 x 224, normalise, augment; EfficientNet-B0 with ImageNet weights, last two stages fine-tuned |
-| Clinical preprocessing and model | `src/clinical_model.py`. Impute, one-hot encode, normalise age; Random Forest |
+| Clinical preprocessing and model | `src/clinical_model.py`. Impute, one-hot encode, normalise age; Random Forest that accepts missing answers |
 | Text preprocessing and model | `src/text_model.py`. Clean, lemmatise, TF-IDF (1-2 grams); logistic regression |
-| Multimodal fusion, prediction | `src/fusion.py`. Late fusion of three 6-value vectors: concatenation and weighted average are compared on development data, and the better one is kept (weighted average, weights image 0.2, clinical 0.3, text 0.5) |
+| Multimodal fusion, prediction | `src/fusion.py`. Late fusion of three 6-value vectors: concatenation and weighted average are compared on development data, and the better one is kept (weighted average, weights image 0.15, clinical 0.25, text 0.6 when the form is full) |
 | Grad-CAM | `src/gradcam.py` |
 | Second dataset, cross-dataset test | `src/pad_ufes.py`, `src/external_test.py` |
 | Recommendation | `src/recommendation.py`, `src/recommendations.json` |
@@ -89,7 +105,7 @@ DermatoNet2026 has 1,719 records; 1,694 are used.
   restate the label. The treatment flags and `suggested_conduct` record what the specialist decided once the
   diagnosis was known: 677 of the 678 cancers are marked as referred, for example. None of these exist when a new
   patient is seen. They are used to report what specialists did for each condition, not to predict it.
-  With them included the test macro F1 would read 0.79 instead of 0.65, but that gain is not real.
+  With them included the test macro F1 would read 0.80 instead of 0.65, but that gain is not real.
 - **Negations are kept in the text.** Standard stop-word removal turns `initial_hypothesis_not_cancer` into
   "initial hypothesis cancer".
 - **Age 0** is treated as missing (17 records).
@@ -119,12 +135,12 @@ python run_pipeline.py --skip-image   # everything except EfficientNet-B0
 
 - The photo branch is weak on its own, and hair can distract it. The system relies mostly on clinical data and text.
 - Six conditions only. Anything else is forced into one of them.
-- Only the photo branch has been tested properly on a second dataset. Clinical data and text have not, because
-  PAD-UFES-20 does not have the same fields.
+- Only the photo branch has been tested fully on a second dataset. PAD-UFES-20 has six of the clinical answers and no
+  clinical text.
 - DermatoNet does not record skin tone. Where PAD-UFES-20 does, only 11 photos show the darkest types (Fitzpatrick V and VI),
   so performance on dark skin is unknown.
 - Melanoma and squamous cell carcinoma are small classes, so their scores are uncertain. The full system named the
-  right category for 14 of 23 melanomas and 12 of 24 squamous cell carcinomas in the DermatoNet test set.
+  right category for 16 of 23 melanomas and 12 of 24 squamous cell carcinomas in the DermatoNet test set.
 - The lesion descriptions used in training were written by specialists. Notes typed by a non-specialist are
   likely to give weaker results.
 

@@ -20,16 +20,16 @@
     },
     "clinical": {
      "dev_cv": {
-      "accuracy": 0.6,
-      "balanced_accuracy": 0.5567018163802879,
-      "macro_f1": 0.5517001080289048,
-      "macro_auroc": 0.8377827092215654
+      "accuracy": 0.6110701107011071,
+      "balanced_accuracy": 0.570959020685384,
+      "macro_f1": 0.5646225961199335,
+      "macro_auroc": 0.838728441617731
      },
      "test": {
-      "accuracy": 0.5368731563421829,
-      "balanced_accuracy": 0.5092968179265028,
-      "macro_f1": 0.49688852605021444,
-      "macro_auroc": 0.8296561678419708
+      "accuracy": 0.5309734513274337,
+      "balanced_accuracy": 0.5052170961501518,
+      "macro_f1": 0.4911705977916214,
+      "macro_auroc": 0.8290288676852148
      }
     },
     "text": {
@@ -83,30 +83,30 @@
      "chosen": "weighted",
      "concat": {
       "dev_cv": {
-       "accuracy": 0.6066420664206642,
-       "balanced_accuracy": 0.5886897748777643,
-       "macro_f1": 0.5608877394693649,
-       "macro_auroc": 0.8723736743663704
+       "accuracy": 0.6103321033210332,
+       "balanced_accuracy": 0.5973845199810573,
+       "macro_f1": 0.5675855360345449,
+       "macro_auroc": 0.8746754402614171
       },
       "test": {
-       "accuracy": 0.5722713864306784,
-       "balanced_accuracy": 0.5597517519763318,
-       "macro_f1": 0.535504319643673,
-       "macro_auroc": 0.867087411369479
+       "accuracy": 0.5663716814159292,
+       "balanced_accuracy": 0.5454995722311943,
+       "macro_f1": 0.5236009183795565,
+       "macro_auroc": 0.8623990523892365
       }
      },
      "weighted": {
       "dev_cv": {
-       "accuracy": 0.6398523985239852,
-       "balanced_accuracy": 0.5819203777564663,
-       "macro_f1": 0.5855779697852029,
-       "macro_auroc": 0.8673600695903693
+       "accuracy": 0.6442804428044281,
+       "balanced_accuracy": 0.5907976830883127,
+       "macro_f1": 0.5910415919546533,
+       "macro_auroc": 0.8696571768771698
       },
       "test": {
-       "accuracy": 0.6135693215339233,
-       "balanced_accuracy": 0.5599149502672005,
-       "macro_f1": 0.559622592998552,
-       "macro_auroc": 0.8624876716998132
+       "accuracy": 0.616519174041298,
+       "balanced_accuracy": 0.5590896174965442,
+       "macro_f1": 0.5536079050969119,
+       "macro_auroc": 0.8655000210957434
       }
      }
     },
@@ -145,117 +145,117 @@
      "chosen": "weighted",
      "concat": {
       "dev_cv": {
-       "accuracy": 0.6583025830258302,
-       "balanced_accuracy": 0.6532464410195349,
-       "macro_f1": 0.6218517479311748,
-       "macro_auroc": 0.9024852389973971
+       "accuracy": 0.6575645756457564,
+       "balanced_accuracy": 0.6510654652848814,
+       "macro_f1": 0.6204766471364823,
+       "macro_auroc": 0.903120355506954
       },
       "test": {
-       "accuracy": 0.6342182890855457,
-       "balanced_accuracy": 0.6538581179035348,
-       "macro_f1": 0.6103514348861007,
-       "macro_auroc": 0.910009320089406
+       "accuracy": 0.6312684365781711,
+       "balanced_accuracy": 0.6507491865375611,
+       "macro_f1": 0.6078154648828396,
+       "macro_auroc": 0.9060405422261019
       }
      },
      "weighted": {
       "dev_cv": {
-       "accuracy": 0.6804428044280443,
-       "balanced_accuracy": 0.624324490773707,
-       "macro_f1": 0.6316670864593883,
-       "macro_auroc": 0.9037059787894227
+       "accuracy": 0.6767527675276753,
+       "balanced_accuracy": 0.61802857927292,
+       "macro_f1": 0.6260922291006873,
+       "macro_auroc": 0.9044838773078546
       },
       "test": {
-       "accuracy": 0.6755162241887905,
-       "balanced_accuracy": 0.656903332413741,
-       "macro_f1": 0.6484273530339699,
-       "macro_auroc": 0.9060928579147504
+       "accuracy": 0.6696165191740413,
+       "balanced_accuracy": 0.6575710163930989,
+       "macro_f1": 0.6471682193902936,
+       "macro_auroc": 0.905225045212997
       }
      }
     }
    },
    "weights": {
-    "image": 0.2,
-    "clinical": 0.3,
-    "text": 0.5
+    "image": 0.15,
+    "clinical": 0.25,
+    "text": 0.6
    },
    "test_ci95": {
     "accuracy": [
-     0.6253687315634219,
-     0.7256637168141593
+     0.6194690265486725,
+     0.7227138643067846
     ],
     "macro_f1": [
-     0.5862897944438741,
-     0.7070489125580907
+     0.5842033804766035,
+     0.702498182550407
     ]
    },
-   "calibration_error": 0.06466405613832985,
+   "calibration_error": 0.040748173318935745,
    "per_class": {
     "Melanoma": {
-     "precision": 0.5384615384615384,
-     "recall": 0.6086956521739131,
-     "f1-score": 0.5714285714285714,
+     "precision": 0.5714285714285714,
+     "recall": 0.6956521739130435,
+     "f1-score": 0.6274509803921569,
      "support": 23.0
     },
     "Basal Cell Carcinoma": {
-     "precision": 0.7857142857142857,
-     "recall": 0.6179775280898876,
-     "f1-score": 0.6918238993710691,
+     "precision": 0.8169014084507042,
+     "recall": 0.651685393258427,
+     "f1-score": 0.725,
      "support": 89.0
     },
     "Squamous Cell Carcinoma": {
-     "precision": 0.5714285714285714,
+     "precision": 0.5454545454545454,
      "recall": 0.5,
-     "f1-score": 0.5333333333333333,
+     "f1-score": 0.5217391304347826,
      "support": 24.0
     },
     "Nevus": {
-     "precision": 0.7384615384615385,
-     "recall": 0.676056338028169,
-     "f1-score": 0.7058823529411765,
+     "precision": 0.6923076923076923,
+     "recall": 0.6338028169014085,
+     "f1-score": 0.6617647058823529,
      "support": 71.0
     },
     "Actinic Keratosis": {
-     "precision": 0.6190476190476191,
-     "recall": 0.8125,
-     "f1-score": 0.7027027027027027,
+     "precision": 0.6101694915254238,
+     "recall": 0.75,
+     "f1-score": 0.6728971962616822,
      "support": 48.0
     },
     "Seborrheic Keratosis": {
-     "precision": 0.648936170212766,
-     "recall": 0.7261904761904762,
-     "f1-score": 0.6853932584269663,
+     "precision": 0.6382978723404256,
+     "recall": 0.7142857142857143,
+     "f1-score": 0.6741573033707865,
      "support": 84.0
     },
-    "accuracy": 0.6755162241887905,
+    "accuracy": 0.6696165191740413,
     "macro avg": {
-     "precision": 0.6503416205543865,
-     "recall": 0.656903332413741,
-     "f1-score": 0.6484273530339699,
+     "precision": 0.6457599302512271,
+     "recall": 0.6575710163930989,
+     "f1-score": 0.6471682193902936,
      "support": 339.0
     },
     "weighted avg": {
-     "precision": 0.6863810199716809,
-     "recall": 0.6755162241887905,
-     "f1-score": 0.675326238003837,
+     "precision": 0.6814070637449592,
+     "recall": 0.6696165191740413,
+     "f1-score": 0.6707719312708208,
      "support": 339.0
     }
    },
    "confusion": [
     [
-     14,
+     16,
      0,
      1,
      3,
-     1,
-     4
+     0,
+     3
     ],
     [
      4,
-     55,
+     58,
+     4,
      5,
-     5,
-     12,
-     8
+     11,
+     7
     ],
     [
      0,
@@ -269,33 +269,71 @@
      5,
      4,
      0,
-     48,
-     1,
-     13
+     45,
+     2,
+     15
     ],
     [
      0,
      4,
+     2,
      1,
-     0,
-     39,
-     4
+     36,
+     5
     ],
     [
      3,
-     5,
-     2,
-     9,
+     3,
+     3,
+     11,
      4,
-     61
+     60
     ]
    ],
    "cancer_alert": {
-    "threshold": 0.12846670249179545,
-    "sensitivity": 0.9411764705882353,
-    "specificity": 0.5665024630541872,
-    "missed": 8,
+    "threshold": 0.13846554613057713,
+    "sensitivity": 0.9338235294117647,
+    "specificity": 0.5911330049261084,
+    "missed": 9,
     "cancers": 136
+   },
+   "short_form": {
+    "answers": [
+     "age",
+     "gender",
+     "itch",
+     "pain",
+     "bleeding",
+     "worsening"
+    ],
+    "image+clinical": {
+     "accuracy": 0.551622418879056,
+     "balanced_accuracy": 0.5005903425219395,
+     "macro_f1": 0.5072097418342605,
+     "macro_auroc": 0.8031594721763008,
+     "calibration_error": 0.046921152426795405,
+     "cancer_alert": {
+      "threshold": 0.1511508731521249,
+      "sensitivity": 0.9338235294117647,
+      "specificity": 0.26108374384236455,
+      "missed": 9,
+      "cancers": 136
+     }
+    },
+    "image+clinical+text": {
+     "accuracy": 0.6489675516224189,
+     "balanced_accuracy": 0.6425685210978185,
+     "macro_f1": 0.6243118958831418,
+     "macro_auroc": 0.9046182439300529,
+     "calibration_error": 0.06251862822401169,
+     "cancer_alert": {
+      "threshold": 0.13846554613057713,
+      "sensitivity": 0.9191176470588235,
+      "specificity": 0.5665024630541872,
+      "missed": 11,
+      "cancers": 136
+     }
+    }
    }
   },
   "all_columns": {
@@ -316,16 +354,16 @@
     },
     "clinical": {
      "dev_cv": {
-      "accuracy": 0.7734317343173431,
-      "balanced_accuracy": 0.7414300291763833,
-      "macro_f1": 0.734662873268716,
-      "macro_auroc": 0.9494576151671943
+      "accuracy": 0.7616236162361624,
+      "balanced_accuracy": 0.7438502529438926,
+      "macro_f1": 0.7266729110898095,
+      "macro_auroc": 0.949555449797301
      },
      "test": {
-      "accuracy": 0.7168141592920354,
-      "balanced_accuracy": 0.6858849625189665,
-      "macro_f1": 0.6761902510211476,
-      "macro_auroc": 0.9498066193388844
+      "accuracy": 0.7079646017699115,
+      "balanced_accuracy": 0.691075778751104,
+      "macro_f1": 0.6724740298728146,
+      "macro_auroc": 0.949476754822954
      }
     },
     "text": {
@@ -379,30 +417,30 @@
      "chosen": "weighted",
      "concat": {
       "dev_cv": {
-       "accuracy": 0.7498154981549815,
-       "balanced_accuracy": 0.7555182462304769,
-       "macro_f1": 0.7189114956879079,
-       "macro_auroc": 0.953263063026625
+       "accuracy": 0.7505535055350554,
+       "balanced_accuracy": 0.7566399949535887,
+       "macro_f1": 0.7204754436966724,
+       "macro_auroc": 0.9531101089756345
       },
       "test": {
-       "accuracy": 0.7669616519174042,
-       "balanced_accuracy": 0.7632537237483414,
-       "macro_f1": 0.7366952980509317,
-       "macro_auroc": 0.9605210681104644
+       "accuracy": 0.7492625368731564,
+       "balanced_accuracy": 0.7420145533953871,
+       "macro_f1": 0.7163286414136634,
+       "macro_auroc": 0.9593718181097571
       }
      },
      "weighted": {
       "dev_cv": {
-       "accuracy": 0.7874538745387454,
-       "balanced_accuracy": 0.7480437600559258,
-       "macro_f1": 0.7471585765956489,
-       "macro_auroc": 0.9537922689446313
+       "accuracy": 0.7800738007380074,
+       "balanced_accuracy": 0.7520404919235566,
+       "macro_f1": 0.7417848290497595,
+       "macro_auroc": 0.9537870748628722
       },
       "test": {
-       "accuracy": 0.7728613569321534,
-       "balanced_accuracy": 0.7249214872090929,
-       "macro_f1": 0.7232216395786581,
-       "macro_auroc": 0.9564649353330323
+       "accuracy": 0.7640117994100295,
+       "balanced_accuracy": 0.7302851297384262,
+       "macro_f1": 0.7203056817635093,
+       "macro_auroc": 0.9561197634578429
       }
      }
     },
@@ -441,50 +479,50 @@
      "chosen": "concat",
      "concat": {
       "dev_cv": {
-       "accuracy": 0.8162361623616237,
-       "balanced_accuracy": 0.8180495043312899,
-       "macro_f1": 0.7886563534977163,
-       "macro_auroc": 0.968824054767766
+       "accuracy": 0.8154981549815498,
+       "balanced_accuracy": 0.8173619736585055,
+       "macro_f1": 0.7892369265044278,
+       "macro_auroc": 0.9690599809027883
       },
       "test": {
-       "accuracy": 0.8053097345132744,
-       "balanced_accuracy": 0.8239452285279826,
-       "macro_f1": 0.7895964601298914,
-       "macro_auroc": 0.9734178231498327
+       "accuracy": 0.8200589970501475,
+       "balanced_accuracy": 0.8352075590655151,
+       "macro_f1": 0.801775278049861,
+       "macro_auroc": 0.974542191424432
       }
      },
      "weighted": {
       "dev_cv": {
-       "accuracy": 0.8206642066420664,
-       "balanced_accuracy": 0.7784281985982832,
-       "macro_f1": 0.7826800116643854,
-       "macro_auroc": 0.9662604306441708
+       "accuracy": 0.8169741697416975,
+       "balanced_accuracy": 0.7815458135031402,
+       "macro_f1": 0.7805435224059599,
+       "macro_auroc": 0.9659586098319979
       },
       "test": {
-       "accuracy": 0.8230088495575221,
-       "balanced_accuracy": 0.7996497992733036,
-       "macro_f1": 0.7967428994060327,
-       "macro_auroc": 0.969503349038758
+       "accuracy": 0.7964601769911505,
+       "balanced_accuracy": 0.7775625042935242,
+       "macro_f1": 0.7689424184302132,
+       "macro_auroc": 0.967865407606355
       }
      }
     }
    },
    "weights": {
-    "image": 0.1,
-    "clinical": 0.45,
-    "text": 0.45
+    "image": 0.15,
+    "clinical": 0.5,
+    "text": 0.35
    },
    "test_ci95": {
     "accuracy": [
-     0.7640117994100295,
-     0.8466076696165191
+     0.7787610619469026,
+     0.8613569321533924
     ],
     "macro_f1": [
-     0.7373426980797484,
-     0.8319421236121369
+     0.7505301326615103,
+     0.8445039561586763
     ]
    },
-   "calibration_error": 0.04246106347446759,
+   "calibration_error": 0.04314026732863636,
    "per_class": {
     "Melanoma": {
      "precision": 0.5882352941176471,
@@ -493,21 +531,21 @@
      "support": 23.0
     },
     "Basal Cell Carcinoma": {
-     "precision": 0.9014084507042254,
-     "recall": 0.7191011235955056,
-     "f1-score": 0.8,
+     "precision": 0.9027777777777778,
+     "recall": 0.7303370786516854,
+     "f1-score": 0.8074534161490683,
      "support": 89.0
     },
     "Squamous Cell Carcinoma": {
-     "precision": 0.5757575757575758,
+     "precision": 0.59375,
      "recall": 0.7916666666666666,
-     "f1-score": 0.6666666666666666,
+     "f1-score": 0.6785714285714286,
      "support": 24.0
     },
     "Nevus": {
-     "precision": 0.7971014492753623,
-     "recall": 0.7746478873239436,
-     "f1-score": 0.7857142857142857,
+     "precision": 0.8082191780821918,
+     "recall": 0.8309859154929577,
+     "f1-score": 0.8194444444444444,
      "support": 71.0
     },
     "Actinic Keratosis": {
@@ -517,22 +555,22 @@
      "support": 48.0
     },
     "Seborrheic Keratosis": {
-     "precision": 0.8192771084337349,
+     "precision": 0.8607594936708861,
      "recall": 0.8095238095238095,
-     "f1-score": 0.8143712574850299,
+     "f1-score": 0.8343558282208589,
      "support": 84.0
     },
-    "accuracy": 0.8053097345132744,
+    "accuracy": 0.8200589970501475,
     "macro avg": {
-     "precision": 0.7734939252929888,
-     "recall": 0.8239452285279826,
-     "f1-score": 0.7895964601298914,
+     "precision": 0.7854875695196485,
+     "recall": 0.8352075590655151,
+     "f1-score": 0.801775278049861,
      "support": 339.0
     },
     "weighted avg": {
-     "precision": 0.8230892095253063,
-     "recall": 0.8053097345132744,
-     "f1-score": 0.8084032882276565,
+     "precision": 0.8373298213145982,
+     "recall": 0.8200589970501475,
+     "f1-score": 0.8232192573563651,
      "support": 339.0
     }
    },
@@ -547,8 +585,8 @@
     ],
     [
      12,
-     64,
-     11,
+     65,
+     10,
      0,
      2,
      0
@@ -565,9 +603,9 @@
      0,
      0,
      1,
-     55,
+     59,
      0,
-     15
+     11
     ],
     [
      0,
@@ -587,11 +625,49 @@
     ]
    ],
    "cancer_alert": {
-    "threshold": 0.8604869079327916,
-    "sensitivity": 0.9779411764705882,
-    "specificity": 0.9852216748768473,
-    "missed": 3,
+    "threshold": 0.8805766414472057,
+    "sensitivity": 0.9558823529411765,
+    "specificity": 0.9901477832512315,
+    "missed": 6,
     "cancers": 136
+   },
+   "short_form": {
+    "answers": [
+     "age",
+     "gender",
+     "itch",
+     "pain",
+     "bleeding",
+     "worsening"
+    ],
+    "image+clinical": {
+     "accuracy": 0.5457227138643068,
+     "balanced_accuracy": 0.4995906646796046,
+     "macro_f1": 0.5039161568472421,
+     "macro_auroc": 0.8012691394146136,
+     "calibration_error": 0.12000185242773027,
+     "cancer_alert": {
+      "threshold": 0.7804934826712422,
+      "sensitivity": 0.39705882352941174,
+      "specificity": 0.9556650246305419,
+      "missed": 82,
+      "cancers": 136
+     }
+    },
+    "image+clinical+text": {
+     "accuracy": 0.3480825958702065,
+     "balanced_accuracy": 0.44502810094568396,
+     "macro_f1": 0.34783492231550533,
+     "macro_auroc": 0.8350698348602844,
+     "calibration_error": 0.1975085329416766,
+     "cancer_alert": {
+      "threshold": 0.8805766414472057,
+      "sensitivity": 0.16176470588235295,
+      "specificity": 0.9655172413793104,
+      "missed": 114,
+      "cancers": 136
+     }
+    }
    }
   }
  }

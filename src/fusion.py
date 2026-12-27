@@ -4,6 +4,8 @@ Each branch gives a 6-value class-probability vector. Two late-fusion methods ar
   concat    join the vectors and train a logistic regression on them
   weighted  weighted average of the vectors
 The better one on cross-validated development data is kept. The test set is not used to choose.
+
+The clinical vector counts for less when the form is only partly filled in (see `trust`).
 """
 import itertools
 import json
@@ -22,15 +24,32 @@ from .data_validation import load_clean
 SUBSETS = [("image",), ("image", "clinical"), ("image", "text"), ("image", "clinical", "text")]
 MALIGNANT_IDX = [C.CLASS_NAMES.index(c) for c in C.MALIGNANT]
 TARGET_SENSITIVITY = 0.95
+# Example of a short form: what a patient can answer without a doctor (also what PAD-UFES-20 has).
+SHORT_FORM = ["age", "gender", "itch", "pain", "bleeding", "worsening"]
+
+
+def trust(subset, clinical_rows):
+    """Weight multiplier per case and branch: 1, or sqrt(share of the form filled in) for clinical.
+
+    The square root did best of 0.5, 1 and 2 as exponents on development data.
+    """
+    t = np.ones((len(clinical_rows), len(subset)))
+    if "clinical" in subset:
+        t[:, subset.index("clinical")] = np.sqrt(clinical_model.known_share(clinical_rows))
+    return t
 
 
 class ConcatFusion:
     def fit(self, vectors, y):
+        self.average = [v.mean(0) for v in vectors]
         self.model = LogisticRegression(C=0.5, max_iter=2000, class_weight="balanced").fit(
             self._join(vectors), y)
         return self
 
-    def predict_proba(self, vectors):
+    def predict_proba(self, vectors, trust=None):
+        if trust is not None:          # less trust pulls a vector towards the average one
+            vectors = [t[:, None] * v + (1 - t[:, None]) * a
+                       for t, v, a in zip(trust.T, vectors, self.average)]
         return self.model.predict_proba(self._join(vectors))
 
     @staticmethod
@@ -51,8 +70,14 @@ class WeightedFusion:
                              key=lambda g: log_loss(y, self._sharpen(mix, g), labels=range(mix.shape[1])))
         return self
 
-    def predict_proba(self, vectors):
-        return self._sharpen(self._mix(vectors, self.weights), self.sharpness)
+    def predict_proba(self, vectors, trust=None):
+        w = np.asarray(self.weights)
+        if trust is not None:
+            w = w * trust
+            unusable = w.sum(1) == 0       # all the weight sat on a branch that cannot be trusted
+            w[unusable] = trust[unusable]
+            w = (w / w.sum(1, keepdims=True)).T[:, :, None]
+        return self._sharpen(self._mix(vectors, w), self.sharpness)
 
     @staticmethod
     def _sharpen(p, g):
@@ -106,19 +131,41 @@ def branch_vectors(df, module, profile):
     return out, final
 
 
-def cross_fuse(method, vectors, y, fold):
+def cross_fuse(method, vectors, y, fold, trust):
     p = np.zeros_like(vectors[0], dtype=float)
     for k in np.unique(fold):
         tr, va = fold != k, fold == k
         p[va] = METHODS[method]().fit([v[tr] for v in vectors], y[tr]).predict_proba(
-            [v[va] for v in vectors])
+            [v[va] for v in vectors], trust[va])
     return p
+
+
+def cancer_alert(y, p, cut):
+    cancer, flagged = np.isin(y, MALIGNANT_IDX), p[:, MALIGNANT_IDX].sum(1) >= cut
+    return {"threshold": cut, "sensitivity": float(flagged[cancer].mean()),
+            "specificity": float((~flagged[~cancer]).mean()),
+            "missed": int((cancer & ~flagged).sum()), "cancers": int(cancer.sum())}
 
 
 def malignancy_threshold(y, p):
     """Highest cut-off on P(any cancer) that still catches 95% of cancers in dev data."""
     cancer = np.isin(y, MALIGNANT_IDX)
     return float(np.quantile(p[cancer][:, MALIGNANT_IDX].sum(1), 1 - TARGET_SENSITIVITY))
+
+
+def short_form(form, y, V, clin_model, fused_models):
+    """Test scores when only the SHORT_FORM answers are known."""
+    known = np.tile(np.isin(clinical_model.answers(form), SHORT_FORM), (len(form), 1))
+    short = clinical_model.hide(form, known)
+    V = {**V, "clinical": clin_model.predict_proba(short)}
+    out = {"answers": SHORT_FORM}
+    for subset in SUBSETS:
+        if "clinical" in subset:
+            f = fused_models[subset]
+            p = f["model"].predict_proba([V[m] for m in subset], trust(subset, short))
+            out["+".join(subset)] = {**scores(y, p), "calibration_error": calibration_error(y, p),
+                                     "cancer_alert": cancer_alert(y, p, f["threshold"])}
+    return out
 
 
 def run():
@@ -132,33 +179,33 @@ def run():
         clin, clin_model = branch_vectors(df, clinical_model, profile)
         text, txt_model = branch_vectors(df, text_model, profile)
         V = {"image": image, "clinical": clin, "text": text}
+        form = clinical_model.inputs(df, profile)
         res = {"single": {m: {"dev_cv": scores(y[dev], V[m][dev]), "test": scores(y[test], V[m][test])}
                           for m in C.MODALITIES}, "fusion": {}}
         fused_models = {}
         for subset in SUBSETS:
             vd, vt = [V[m][dev] for m in subset], [V[m][test] for m in subset]
-            cv = {m: cross_fuse(m, vd, y[dev], fold[dev]) for m in METHODS}
+            T = trust(subset, form)
+            cv = {m: cross_fuse(m, vd, y[dev], fold[dev], T[dev]) for m in METHODS}
             best = max(cv, key=lambda m: scores(y[dev], cv[m])["macro_f1"])
             models = {m: METHODS[m]().fit(vd, y[dev]) for m in METHODS}
             key = "+".join(subset)
             res["fusion"][key] = {"chosen": best, **{
-                m: {"dev_cv": scores(y[dev], cv[m]), "test": scores(y[test], models[m].predict_proba(vt))}
+                m: {"dev_cv": scores(y[dev], cv[m]), "test": scores(y[test], models[m].predict_proba(vt, T[test]))}
                 for m in METHODS}}
             fused_models[subset] = {"method": best, "model": models[best],
                                     "threshold": malignancy_threshold(y[dev], cv[best])}
         res["weights"] = {m: round(float(w), 2) for m, w in zip(C.MODALITIES, models["weighted"].weights)}
 
-        p = fused_models[SUBSETS[-1]]["model"].predict_proba([V[m][test] for m in C.MODALITIES])
+        p = fused_models[SUBSETS[-1]]["model"].predict_proba([V[m][test] for m in C.MODALITIES],
+                                                             trust(SUBSETS[-1], form[test]))
         res["test_ci95"] = bootstrap(y[test], p)
         res["calibration_error"] = calibration_error(y[test], p)
         res["per_class"] = classification_report(y[test], p.argmax(1), target_names=C.CLASS_NAMES,
                                                  output_dict=True, zero_division=0)
         res["confusion"] = confusion_matrix(y[test], p.argmax(1)).tolist()
-        cancer, cut = np.isin(y[test], MALIGNANT_IDX), fused_models[SUBSETS[-1]]["threshold"]
-        flagged = p[:, MALIGNANT_IDX].sum(1) >= cut
-        res["cancer_alert"] = {"threshold": cut, "sensitivity": float(flagged[cancer].mean()),
-                               "specificity": float((~flagged[~cancer]).mean()),
-                               "missed": int((cancer & ~flagged).sum()), "cancers": int(cancer.sum())}
+        res["cancer_alert"] = cancer_alert(y[test], p, fused_models[SUBSETS[-1]]["threshold"])
+        res["short_form"] = short_form(form[test], y[test], {m: V[m][test] for m in V}, clin_model, fused_models)
         results["profiles"][profile] = res
 
         if profile == "leak_free":
