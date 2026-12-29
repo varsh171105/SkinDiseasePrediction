@@ -114,21 +114,49 @@ DermatoNet2026 has 1,719 records; 1,694 are used.
 
 ## Run it
 
-Python 3.12.
+You need **Python 3.12** and an internet connection for the first start. The trained models are included, so there is nothing to train.
+No GitHub account or Git is needed.
+
+1. **[Download the project (ZIP)](https://github.com/varsh171105/SkinDiseasePrediction/archive/refs/heads/main.zip)** and extract it.
+2. Open the extracted folder that contains `app.py`, then follow the steps for your computer.
+
+### Windows
+
+1. Install [Python 3.12](https://www.python.org/downloads/release/python-31210/) (choose **Windows installer (64-bit)** near the bottom of that page). On the first screen, tick **Add python.exe to PATH**.
+2. Move the project to a short path such as `C:\skin`. Very long folder names can stop TensorFlow from installing.
+3. In File Explorer, open the folder that contains `app.py`, click the address bar, type `cmd` and press Enter.
+4. Run these one at a time. The second one can take several minutes.
+
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m streamlit run app.py
+```
+
+### Mac or Linux
+
+Open a terminal in the folder that contains `app.py`:
 
 ```bash
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-streamlit run app.py          # trained models are included
-pytest -q
+python3.12 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m streamlit run app.py
+```
+
+The app opens at <http://localhost:8501>. To start it again later, only the last command is needed. Press Ctrl + C to stop it.
+
+### Tests and retraining
+
+```bash
+.venv/bin/python -m pytest -q      # Windows: .venv\Scripts\python -m pytest -q
 ```
 
 To retrain, add the data as described in [data/README.md](data/README.md), then:
 
 ```bash
-python run_pipeline.py                # about 50 minutes on an Apple M1, no GPU
-python run_pipeline.py --no-pad       # DermatoNet only, about 20 minutes
-python run_pipeline.py --skip-image   # everything except EfficientNet-B0
+.venv/bin/python run_pipeline.py                # about 50 minutes on an Apple M1, no GPU
+.venv/bin/python run_pipeline.py --no-pad       # DermatoNet only, about 20 minutes
+.venv/bin/python run_pipeline.py --skip-image   # everything except EfficientNet-B0
 ```
 
 ## Limitations
