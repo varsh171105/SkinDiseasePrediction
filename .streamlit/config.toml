@@ -3,3 +3,7 @@ primaryColor = "#0f6b6b"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+# Do not stop to ask for an email address the first time the app is started.
+showEmailPrompt = false
